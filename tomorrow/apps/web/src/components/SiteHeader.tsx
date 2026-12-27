@@ -8,6 +8,7 @@ const NAV = [
   { href: "/explore", label: "Explore" },
   { href: "/outlook", label: "Outlook" },
   { href: "/following", label: "Following" },
+  { href: "/live", label: "Live" },
 ];
 
 export function SiteHeader() {

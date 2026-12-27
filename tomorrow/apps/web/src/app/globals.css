@@ -2781,3 +2781,64 @@ h3 {
 .art-band .art-head .art-dek {
   max-width: 660px;
 }
+
+/* Live data page */
+.live-src {
+  max-width: 62em;
+  margin-bottom: 36px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.live-movers {
+  margin-bottom: 48px;
+}
+.live-movers ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 18px;
+}
+.live-movers li {
+  padding: 0 28px;
+  border-left: 1px solid var(--line);
+}
+.live-movers li:first-child {
+  padding-left: 0;
+  border: 0;
+}
+.live-movers h3 {
+  margin-top: 8px;
+  font-size: 21px;
+  line-height: 1.14;
+}
+.live-movers h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1080px) {
+  .live-movers ul {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 28px;
+  }
+  .live-movers li:nth-child(odd) {
+    padding-left: 0;
+    border: 0;
+  }
+  .primary-nav {
+    gap: 26px;
+  }
+}
+@media (max-width: 640px) {
+  .primary-nav {
+    gap: 18px;
+  }
+  .primary-nav a {
+    font-size: 14.5px;
+  }
+  .qtable th:nth-child(4),
+  .qtable td:nth-child(4),
+  .qtable th:nth-child(5),
+  .qtable td:nth-child(5) {
+    display: none;
+  }
+}
