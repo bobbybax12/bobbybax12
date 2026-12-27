@@ -11,7 +11,7 @@ export function Delta({ value, period, plain = false }: { value: number; period?
       </span>
       {plain ? (
         <span>
-          {dir === "flat" ? "Unchanged" : `${n} pts`}
+          {dir === "flat" ? "Unchanged" : `${n} ${n === 1 ? "pt" : "pts"}`}
           <span className="sr-only"> {word.toLowerCase()}</span>
         </span>
       ) : (
