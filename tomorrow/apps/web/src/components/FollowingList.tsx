@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useFollowing } from "@/lib/follow";
 import { bySlug, followUpdates } from "@/data/mock";
-import { Plate } from "@/components/Plate";
 import { FollowButton } from "@/components/FollowButton";
 
 export function FollowingList() {
@@ -25,9 +24,6 @@ export function FollowingList() {
         const fresh = note !== undefined && !note.startsWith("No new");
         return (
           <li key={slug}>
-            <Link href={`/story/${slug}`} tabIndex={-1} aria-hidden="true">
-              <Plate kind={s.plate} />
-            </Link>
             <div>
               <p className="kicker">
                 {s.category} <span>· {s.ago}</span>

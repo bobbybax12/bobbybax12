@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Plate } from "@/components/Plate";
 import { Pct } from "@/components/Pct";
 import { Delta } from "@/components/Delta";
 import { FollowButton } from "@/components/FollowButton";
@@ -31,8 +30,12 @@ export default async function StoryPage({ params }: Props) {
 
   return (
     <>
-      <SiteHeader />
       <main className="article">
+        <div className="art-band">
+          <div className="clouds" aria-hidden="true">
+            <span className="cloud cloud-b" />
+          </div>
+          <SiteHeader />
         <header className="wrap art-head">
           <p className="kicker">
             <Link href="/explore">{s.category}</Link> <span>· {s.updated}</span>
@@ -52,9 +55,6 @@ export default async function StoryPage({ params }: Props) {
             </div>
           </div>
         </header>
-
-        <div className="wrap">
-          <Plate kind={s.plate} caption={s.plateCaption} className="art-plate" />
         </div>
 
         <div className="wrap art-grid">
@@ -193,8 +193,8 @@ export default async function StoryPage({ params }: Props) {
                 How this story has developed
               </h2>
               <ol className="timeline">
-                {s.timeline.map((t) => (
-                  <li key={t.date + t.title} className={`tl-${t.kind}`}>
+                {s.timeline.map((t, i) => (
+                  <li key={t.date + t.title} className={`tl-${t.kind} ${t.kind === "upcoming" && s.timeline[i - 1]?.kind !== "upcoming" ? "tl-first-next" : ""}`}>
                     <p className="tl-date">
                       {t.date}
                       {t.kind === "market" ? <span> · Market</span> : t.kind === "upcoming" ? <span> · Scheduled</span> : null}
@@ -218,10 +218,6 @@ export default async function StoryPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-              <div className="follow-cta">
-                <p>Follow this story and we’ll tell you when something verified changes.</p>
-                <FollowButton slug={s.slug} />
-              </div>
             </section>
           </aside>
         </div>
@@ -233,9 +229,6 @@ export default async function StoryPage({ params }: Props) {
           <div className="related-grid">
             {related.map((r) => (
               <article key={r.slug}>
-                <Link href={`/story/${r.slug}`} tabIndex={-1} aria-hidden="true">
-                  <Plate kind={r.plate} />
-                </Link>
                 <p className="kicker">
                   {r.category} <span>· {r.ago}</span>
                 </p>

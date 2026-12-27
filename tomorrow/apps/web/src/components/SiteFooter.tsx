@@ -6,7 +6,7 @@ export function SiteFooter() {
       <div className="wrap site-footer-row">
         <div>
           <p className="footer-mark">Tomorrow</p>
-          <p className="footer-line">Know what’s next.</p>
+          <p className="footer-line">News today. Perspective tomorrow.</p>
         </div>
         <p className="footer-note">
           <strong>This is a demo edition.</strong> Every company, product, source, event and market shown here is

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { SiteHeader } from "@/components/SiteHeader";
+import { Pct } from "@/components/Pct";
+import { Sparkline } from "@/components/Sparkline";
 import { categories, stories, type Category } from "@/data/mock";
-import { Plate } from "@/components/Plate";
 
 export function ExploreClient() {
   const [q, setQ] = useState("");
@@ -17,6 +19,10 @@ export function ExploreClient() {
   return (
     <>
       <div className="page-sky">
+          <div className="clouds" aria-hidden="true">
+            <span className="cloud cloud-b" />
+          </div>
+          <SiteHeader />
         <div className="wrap page-head">
           <h1>Explore</h1>
           <label className="search">
@@ -55,9 +61,13 @@ export function ExploreClient() {
                   </h3>
                   <p className="row-dek">{s.dek}</p>
                 </div>
-                <Link href={`/story/${s.slug}`} className="row-plate" tabIndex={-1} aria-hidden="true">
-                  <Plate kind={s.plate} />
-                </Link>
+                {s.market ? (
+                  <div className="row-market row-market-wide">
+                    <Pct value={s.market.now} className="pct-md" />
+                    <Sparkline points={s.market.series} width={132} height={36} label={`${s.market.label}, past 30 days`} />
+                    <span className="row-market-label">{s.market.label}</span>
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

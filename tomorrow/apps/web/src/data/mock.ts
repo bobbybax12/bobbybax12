@@ -6,11 +6,10 @@ import { buildSeries, changeOver, current, type Anchor, type Point } from "@/lib
 
 export type Category = "Technology" | "Business" | "Economy" | "Science" | "Space" | "Entertainment";
 
-export type PlateKind = "window" | "launch" | "wafer" | "roofline" | "screen" | "ocean" | "runway" | "fold";
-
 export type Market = {
   id: string;
   question: string;
+  short: string; // compact form for tables
   label: string; // plain-language description of what the number means
   provider: string;
   resolves: string;
@@ -36,8 +35,8 @@ export type Story = {
   updated: string;
   ago: string;
   readMins: number;
-  plate: PlateKind;
-  plateCaption: string;
+  image?: string; // path under /public; generated or licensed, never a misleading depiction
+  tone: 1 | 2 | 3 | 4; // sky-plate variant used when there is no image
   market?: Market;
   marketNote?: string; // one-line, cause-aware explanation of the movement
   body: string[];
@@ -55,7 +54,7 @@ function market(
   id: string,
   seed: number,
   anchors: Anchor[],
-  m: Pick<Market, "question" | "label" | "resolves" | "volume"> & Partial<Pick<Market, "provider" | "quality">>,
+  m: Pick<Market, "question" | "short" | "label" | "resolves" | "volume"> & Partial<Pick<Market, "provider" | "quality">>,
 ): Market {
   const series = buildSeries(seed, anchors);
   return {
@@ -74,6 +73,7 @@ function market(
 export const stories: Story[] = [
   {
     slug: "emberline-release-window",
+    tone: 2,
     category: "Technology",
     headline: "Halden Interactive quietly drops the release window for Emberline II",
     dek: "The publisher’s latest investor deck no longer says “spring.” It hasn’t announced a delay, but expectations of one have tripled since morning.",
@@ -81,8 +81,6 @@ export const stories: Story[] = [
     updated: "Updated 38 minutes ago",
     ago: "38 min ago",
     readMins: 5,
-    plate: "window",
-    plateCaption: "Illustration · Tomorrow",
     market: market(
       "mkt-emberline",
       11,
@@ -91,6 +89,7 @@ export const stories: Story[] = [
       ],
       {
         question: "Will Halden Interactive delay Emberline II beyond June 30, 2027?",
+        short: "Emberline II delayed past June?",
         label: "Market-implied likelihood of a delay",
         resolves: "Resolves June 30, 2027",
         volume: "$1.8M traded",
@@ -149,6 +148,8 @@ export const stories: Story[] = [
   },
   {
     slug: "aster-3-fueling-test",
+    tone: 1,
+    image: "/photos/lunar.jpg",
     category: "Space",
     headline: "Aster-3 clears its final fueling test, keeping a January launch in reach",
     dek: "The lunar lander’s last major ground rehearsal ended without the valve fault that halted the previous attempt.",
@@ -156,10 +157,9 @@ export const stories: Story[] = [
     updated: "Updated 2 hours ago",
     ago: "2 hr ago",
     readMins: 4,
-    plate: "launch",
-    plateCaption: "Illustration · Tomorrow",
     market: market("mkt-aster", 23, [[720, 49], [400, 52], [170, 58], [60, 60], [20, 63], [3, 70], [0, 71]], {
       question: "Will Aster-3 launch on or before January 31, 2027?",
+      short: "Aster-3 launch by Jan 31?",
       label: "Market-implied likelihood of a launch by Jan 31",
       resolves: "Resolves January 31, 2027",
       volume: "$640K traded",
@@ -200,6 +200,7 @@ export const stories: Story[] = [
   },
   {
     slug: "orchard-fold-filing",
+    tone: 3,
     category: "Technology",
     headline: "A folding Orchard handset appears in a regulatory filing",
     dek: "The certification covers radio hardware, not a launch date, but it is the first official document to describe the device.",
@@ -207,10 +208,9 @@ export const stories: Story[] = [
     updated: "Updated 5 hours ago",
     ago: "5 hr ago",
     readMins: 3,
-    plate: "fold",
-    plateCaption: "Illustration · Tomorrow",
     market: market("mkt-orchard", 37, [[720, 38], [300, 41], [100, 43], [24, 44], [20, 62], [8, 69], [0, 71]], {
       question: "Will Orchard release a folding phone before September 30, 2027?",
+      short: "Orchard folding phone by Sept?",
       label: "Market-implied likelihood of a release by Sept 30",
       resolves: "Resolves September 30, 2027",
       volume: "$2.4M traded",
@@ -240,6 +240,7 @@ export const stories: Story[] = [
   },
   {
     slug: "corvane-two-nanometer",
+    tone: 4,
     category: "Business",
     headline: "Corvane says its two-nanometer line is on schedule. Its suppliers sound less sure",
     dek: "Two equipment makers pushed delivery guidance into the second half, complicating the chipmaker’s June target.",
@@ -247,10 +248,9 @@ export const stories: Story[] = [
     updated: "Updated yesterday",
     ago: "Yesterday",
     readMins: 6,
-    plate: "wafer",
-    plateCaption: "Illustration · Tomorrow",
     market: market("mkt-corvane", 51, [[720, 66], [400, 64], [170, 61], [80, 60], [40, 56], [0, 54]], {
       question: "Will Corvane begin 2nm volume production by June 30, 2027?",
+      short: "Corvane 2nm volume by June?",
       label: "Market-implied likelihood of volume production by June 30",
       resolves: "Resolves June 30, 2027",
       volume: "$910K traded",
@@ -284,6 +284,7 @@ export const stories: Story[] = [
   },
   {
     slug: "housing-survey-rates",
+    tone: 1,
     category: "Economy",
     headline: "Mortgage rates ease for a third week as lenders price in a January cut",
     dek: "The weekly lender survey put the average thirty-year fixed rate at its lowest level since spring.",
@@ -291,10 +292,9 @@ export const stories: Story[] = [
     updated: "Updated 2 days ago",
     ago: "2 days ago",
     readMins: 4,
-    plate: "roofline",
-    plateCaption: "Illustration · Tomorrow",
     market: market("mkt-rates", 67, [[720, 44], [400, 51], [170, 60], [60, 63], [0, 64]], {
       question: "Will the central bank lower its policy rate at the January 27 meeting?",
+      short: "Rate cut in January?",
       label: "Market-implied likelihood of a January rate cut",
       resolves: "Resolves January 27, 2027",
       volume: "$5.1M traded",
@@ -330,6 +330,7 @@ export const stories: Story[] = [
   },
   {
     slug: "lumen-pacifica-review",
+    tone: 2,
     category: "Business",
     headline: "Regulators open an in-depth review of the Lumen Air–Pacifica merger",
     dek: "The second-phase review extends the timeline by up to ninety working days.",
@@ -337,10 +338,9 @@ export const stories: Story[] = [
     updated: "Updated yesterday",
     ago: "Yesterday",
     readMins: 3,
-    plate: "runway",
-    plateCaption: "Illustration · Tomorrow",
     market: market("mkt-lumen", 83, [[720, 55], [300, 52], [100, 47], [24, 46], [20, 40], [0, 39]], {
       question: "Will the Lumen Air–Pacifica merger be approved by September 30, 2027?",
+      short: "Lumen–Pacifica approved by Sept?",
       label: "Market-implied likelihood of approval by Sept 30",
       resolves: "Resolves September 30, 2027",
       volume: "$420K traded",
@@ -369,6 +369,7 @@ export const stories: Story[] = [
   },
   {
     slug: "long-meridian-july",
+    tone: 3,
     category: "Entertainment",
     headline: "The Long Meridian sequel moves to July, trading places with a rival studio’s release",
     dek: "Two of next summer’s largest films will now open three weeks apart rather than on the same weekend.",
@@ -376,8 +377,6 @@ export const stories: Story[] = [
     updated: "Updated yesterday",
     ago: "Yesterday",
     readMins: 2,
-    plate: "screen",
-    plateCaption: "Illustration · Tomorrow",
     body: [
       "Arclight Pictures has moved The Long Meridian: Second Light from June 18 to July 9, the studio confirmed, avoiding a shared opening weekend with a competing release.",
       "The studio gave no reason beyond “a stronger corridor.” Production wrapped in October and the change is not related to the film’s completion, a spokesperson said.",
@@ -396,6 +395,7 @@ export const stories: Story[] = [
   },
   {
     slug: "vent-field-survey",
+    tone: 4,
     category: "Science",
     headline: "A survey vessel maps a hydrothermal vent field larger than any previously charted",
     dek: "Researchers aboard the Calliope spent nineteen days imaging the site, which spans more than six square kilometers.",
@@ -403,8 +403,6 @@ export const stories: Story[] = [
     updated: "Updated 2 days ago",
     ago: "2 days ago",
     readMins: 5,
-    plate: "ocean",
-    plateCaption: "Illustration · Tomorrow",
     body: [
       "A research expedition has charted a field of hydrothermal vents covering more than six square kilometers of seafloor, the team said in a preliminary cruise report published this week.",
       "The findings have not yet been peer reviewed. The team plans to return with a sampling vehicle in the spring.",
@@ -421,12 +419,13 @@ export const stories: Story[] = [
 ];
 
 export const bySlug = (slug: string) => stories.find((s) => s.slug === slug);
-export const lead = stories[0];
+export const lead = stories[1];
 
 export const edition = {
   dateLong: "Sunday, December 27",
+  dateShort: "Sun, Dec 27",
   greeting: "Good morning",
-  summary: "Five developments, three shifting expectations and four events to watch.",
+  summary: "Five developments, four shifting expectations and three events to watch.",
   readMins: 3,
   items: [
     { slug: "emberline-release-window", text: "Halden removes Emberline II’s spring window from its investor deck" },
@@ -437,24 +436,15 @@ export const edition = {
   ],
 };
 
-export type UpcomingEvent = { day: string; date: string; time: string; title: string; category: Category; slug?: string };
+export type UpcomingEvent = { month: string; day: string; date: string; time: string; title: string; sub: string; category: Category; slug?: string };
 
 export const upcoming: UpcomingEvent[] = [
-  { day: "Mon", date: "28", time: "16:00", title: "Halden investor briefing", category: "Technology", slug: "emberline-release-window" },
-  { day: "Tue", date: "29", time: "13:30", title: "Consumer price report", category: "Economy", slug: "housing-survey-rates" },
-  { day: "Wed", date: "30", time: "15:00", title: "Aster-3 launch readiness review", category: "Space", slug: "aster-3-fueling-test" },
-  { day: "Sat", date: "2", time: "21:00", title: "Corvane fourth-quarter results", category: "Business", slug: "corvane-two-nanometer" },
+  { month: "Dec", day: "Mon", date: "28", time: "16:00", title: "Halden investor briefing", sub: "Release slate and guidance questions", category: "Technology", slug: "emberline-release-window" },
+  { month: "Dec", day: "Tue", date: "29", time: "13:30", title: "Consumer price report", sub: "Last major data before the rate decision", category: "Economy", slug: "housing-survey-rates" },
+  { month: "Dec", day: "Wed", date: "30", time: "15:00", title: "Aster-3 launch readiness review", sub: "Could set a firm launch date", category: "Space", slug: "aster-3-fueling-test" },
+  { month: "Jan", day: "Sat", date: "2", time: "21:00", title: "Corvane fourth-quarter results", sub: "Process roadmap update expected", category: "Business", slug: "corvane-two-nanometer" },
 ];
 
-export const week = [
-  { day: "Sun", date: "27", today: true },
-  { day: "Mon", date: "28" },
-  { day: "Tue", date: "29" },
-  { day: "Wed", date: "30" },
-  { day: "Thu", date: "31" },
-  { day: "Fri", date: "1" },
-  { day: "Sat", date: "2" },
-];
 
 export const defaultFollowing = ["emberline-release-window", "aster-3-fueling-test", "housing-survey-rates"];
 
@@ -465,18 +455,9 @@ export const followUpdates: Record<string, string> = {
 };
 
 export const monitors = [
-  {
-    objective: "I’m buying a home next year. Tell me what’s moving mortgage rates.",
-    status: "1 new development this week",
-    latest: "Rates eased for a third week; Tuesday’s price report is next.",
-    slug: "housing-survey-rates",
-  },
-  {
-    objective: "Credible evidence about next-generation consoles.",
-    status: "Nothing new in 12 days",
-    latest: "No verified developments. Two unconfirmed reports were set aside.",
-    slug: undefined,
-  },
-];
+  { icon: "home", name: "Home buying", detail: "Mortgage rates, housing data and rate decisions", slug: "housing-survey-rates" },
+  { icon: "game", name: "Game releases", detail: "Launch windows, delays and publisher updates", slug: "emberline-release-window" },
+  { icon: "rocket", name: "Space and exploration", detail: "Missions, launch windows and major milestones", slug: "aster-3-fueling-test" },
+] as const;
 
 export const categories: Category[] = ["Technology", "Business", "Economy", "Science", "Space", "Entertainment"];

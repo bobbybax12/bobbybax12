@@ -1,261 +1,286 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { Plate } from "@/components/Plate";
 import { Sparkline } from "@/components/Sparkline";
 import { Delta } from "@/components/Delta";
 import { Pct } from "@/components/Pct";
-import { FollowButton } from "@/components/FollowButton";
-import { FollowingDigest } from "@/components/FollowingDigest";
-import { bySlug, edition, lead, monitors, stories, upcoming, week } from "@/data/mock";
+import { StoryImage } from "@/components/StoryImage";
+import { BriefSignup } from "@/components/BriefSignup";
+import { bySlug, edition, lead, monitors, stories, upcoming } from "@/data/mock";
 import { lastHours } from "@/lib/series";
 import { headlineMove } from "@/lib/move";
 
+const DEVELOPMENTS = ["emberline-release-window", "orchard-fold-filing", "housing-survey-rates"];
+const MOVERS = ["emberline-release-window", "orchard-fold-filing", "aster-3-fueling-test", "lumen-pacifica-review"];
+
+const ICONS: Record<string, React.ReactNode> = {
+  home: <path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.800M10 20v-5.500h4V20" />,
+  game: (
+    <>
+      <rect x="2.500" y="7" width="19" height="11" rx="5.500" />
+      <path d="M7 12.500h4M9 10.500v4M15.500 11.500h.01M17.800 13.800h.01" />
+    </>
+  ),
+  rocket: (
+    <>
+      <path d="M14 4c3.500-.6 6 .500 6 .500s1.100 2.500.5 6c-.5 3-3.500 6-6.500 7.500l-4-4C11 9.500 11 4.500 14 4Z" />
+      <path d="M10 14 6.500 13 9 9.500M10 14l1 3.500 3.500-2.500M5 19c.3-1.500 1-2.500 2.200-3M15.500 8.600h.01" />
+    </>
+  ),
+};
+
 export default function Today() {
-  const rest = stories.slice(1);
-  const [a, b, ...list] = rest;
-  const movers = ["orchard-fold-filing", "aster-3-fueling-test", "lumen-pacifica-review"].map((s) => bySlug(s)!);
+  const developments = DEVELOPMENTS.map((s) => bySlug(s)!);
+  const movers = MOVERS.map((s) => bySlug(s)!);
+  const more = stories.filter((s) => s.slug !== lead.slug && !DEVELOPMENTS.includes(s.slug));
   const lm = lead.market!;
-  const leadMove = headlineMove(lm);
 
   return (
     <>
-      <div className="sky-stage">
-        <div className="sky" aria-hidden="true" />
-        <SiteHeader onSky />
-        <section className="wrap hero" aria-labelledby="hero-h">
-          <div className="hero-main">
-            <p className="hero-date">{edition.dateLong}</p>
-            <p className="hero-greeting">{edition.greeting}.</p>
-            <h1 id="hero-h">{edition.summary}</h1>
-            <div className="hero-actions">
-              <a href="#briefing" className="btn">
-                Read the briefing
-              </a>
-              <span className="hero-mins">{edition.readMins} minutes, start to finish</span>
-            </div>
+      <section className="sky-hero" aria-labelledby="hero-h">
+        <div className="clouds" aria-hidden="true">
+          <span className="cloud cloud-a c1" />
+          <span className="cloud cloud-b c2" />
+          <span className="cloud cloud-c c3" />
+          <span className="cloud cloud-a c4" />
+          <span className="cloud cloud-b c5" />
+        </div>
+        <SiteHeader />
+        <div className="wrap hero-in">
+          <p className="eyebrow">{edition.dateShort}</p>
+          <h1 id="hero-h">
+            The world,
+            <br />
+            looking forward.
+          </h1>
+          <p className="hero-sub">News, evidence and what’s next.</p>
+          <div className="hero-actions">
+            <Link href="/briefing" className="brief-link">
+              <span className="brief-ico" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 14 14">
+                  <path d="M2 3.500h10M2 7h10M2 10.500h6" stroke="currentColor" strokeWidth="1.700" strokeLinecap="round" />
+                </svg>
+              </span>
+              <strong>Daily Briefing</strong>
+              <span>{edition.readMins} min</span>
+            </Link>
+            <Link href="/briefing" className="arrow-link">
+              Read the briefing
+            </Link>
           </div>
-
-          <ol className="briefing" id="briefing" aria-label="This morning’s briefing">
-            <li className="briefing-head">
-              <span>The briefing</span>
-              <span>Morning edition</span>
-            </li>
-            {edition.items.map((it, i) => {
-              const m = bySlug(it.slug)?.market;
-              const mv = m ? headlineMove(m) : null;
-              return (
-                <li key={it.slug}>
-                  <Link href={`/story/${it.slug}`}>
-                    <span className="briefing-n">{i + 1}</span>
-                    <span className="briefing-t">{it.text}</span>
-                    {m && mv ? (
-                      <span className="briefing-m">
-                        <Pct value={m.now} />
-                        <Delta value={mv.change} plain />
-                      </span>
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      </div>
+        </div>
+      </section>
 
       <main className="wrap">
         {/* Lead story */}
         <article className="lead">
-          <Link href={`/story/${lead.slug}`} className="lead-plate" tabIndex={-1} aria-hidden="true">
-            <Plate kind={lead.plate} />
+          <Link href={`/story/${lead.slug}`} className="lead-img" tabIndex={-1} aria-hidden="true">
+            <StoryImage story={lead} />
           </Link>
           <div className="lead-text">
-            <p className="kicker">
-              {lead.category} <span>· {lead.ago}</span>
-            </p>
+            <p className="eyebrow">{lead.category}</p>
             <h2>
               <Link href={`/story/${lead.slug}`}>{lead.headline}</Link>
             </h2>
             <p className="lead-dek">{lead.dek}</p>
-
             <div className="lead-market">
-              <div className="lead-market-fig">
-                <Pct value={lm.now} className="pct-xl" />
-                <div>
-                  <p className="m-label">{lm.label}</p>
-                  <p className="m-change">
-                    <Delta value={leadMove.change} period={leadMove.period} /> <span className="m-from">from {leadMove.from}%</span>
-                  </p>
-                </div>
+              <div>
+                <p className="lead-fig">
+                  <Pct value={lm.now} className="pct-xl" />
+                  <Delta value={lm.d7} plain period="this week" />
+                </p>
+                <p className="eyebrow eyebrow-s">Market expectation</p>
+                <p className="lead-mlabel">{lm.label}</p>
               </div>
-              <Sparkline points={lastHours(lm.series, 24)} width={420} height={72} label={`${lm.label}, past day`} />
-              <p className="m-foot">
-                {lm.provider} · {lm.resolves} · Past 24 hours
-              </p>
+              <div className="lead-chart">
+                <Sparkline points={lm.series} width={300} height={96} fit label={`${lm.label}, past 30 days`} />
+                <p aria-hidden="true">
+                  <span>Nov 27</span>
+                  <span>Dec 7</span>
+                  <span>Dec 17</span>
+                  <span>Today</span>
+                </p>
+              </div>
             </div>
-            <FollowButton slug={lead.slug} />
+            <p className="meta">
+              {lead.readMins} min read · {lead.updated} · Illustration generated by Tomorrow
+            </p>
           </div>
         </article>
 
         <div className="split">
-          {/* Latest developments */}
-          <section aria-labelledby="latest-h" className="latest">
-            <h2 className="section-h" id="latest-h">
-              Latest developments
+          {/* Today's developments */}
+          <section aria-labelledby="dev-h">
+            <h2 className="section-h" id="dev-h">
+              Today’s developments
             </h2>
-            <div className="duo">
-              {[a, b].map((s) => (
-                <article key={s.slug} className="duo-item">
-                  <Link href={`/story/${s.slug}`} tabIndex={-1} aria-hidden="true">
-                    <Plate kind={s.plate} />
-                  </Link>
-                  <p className="kicker">
-                    {s.category} <span>· {s.ago}</span>
-                  </p>
-                  <h3>
-                    <Link href={`/story/${s.slug}`}>{s.headline}</Link>
-                  </h3>
-                  <p className="row-dek">{s.dek}</p>
-                </article>
-              ))}
-            </div>
-            <ul className="rows">
-              {list.map((s, i) => (
-                <li key={s.slug} className={`row ${i % 3 === 0 ? "row-thumb" : ""}`}>
-                  <div className="row-main">
-                    <p className="kicker">
-                      {s.category} <span>· {s.ago}</span>
-                    </p>
-                    <h3>
-                      <Link href={`/story/${s.slug}`}>{s.headline}</Link>
-                    </h3>
-                    <p className="row-dek">{s.dek}</p>
-                  </div>
-                  {i % 3 === 0 ? (
-                    <Link href={`/story/${s.slug}`} className="row-plate" tabIndex={-1} aria-hidden="true">
-                      <Plate kind={s.plate} />
-                    </Link>
-                  ) : s.market ? (
-                    <div className="row-market">
-                      <Pct value={s.market.now} className="pct-md" />
-                      <Delta value={headlineMove(s.market).change} plain period={headlineMove(s.market).period} />
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Changing expectations */}
-          <aside aria-labelledby="exp-h" className="expect">
-            <h2 className="section-h" id="exp-h">
-              Changing expectations
-            </h2>
-            <p className="section-sub">Where market-implied likelihoods moved most, and what is known about why.</p>
-            <ul>
-              {movers.map((s) => {
-                const m = s.market!;
-                const mv = headlineMove(m);
+            <p className="section-sub">The biggest news and what it means.</p>
+            <ul className="devs">
+              {developments.map((s) => {
+                const mv = s.market ? headlineMove(s.market) : null;
                 return (
-                  <li key={s.slug} className="mover">
-                    <Link href={`/story/${s.slug}`} className="mover-q">
-                      {m.question}
+                  <li key={s.slug}>
+                    <Link href={`/story/${s.slug}`} className="dev-img" tabIndex={-1} aria-hidden="true">
+                      <StoryImage story={s} />
                     </Link>
-                    <div className="mover-fig">
-                      <p className="mover-nums">
-                        <span className="mover-from">{mv.from}%</span>
-                        <span className="mover-arrow" aria-hidden="true" />
-                        <span className="sr-only">to</span>
-                        <Pct value={m.now} className="pct-lg" />
-                      </p>
-                      <Sparkline points={lastHours(m.series, mv.hours)} width={132} height={44} fit label={`${m.label}, ${mv.period}`} />
+                    <div>
+                      <p className="eyebrow eyebrow-s">{s.category}</p>
+                      <h3>
+                        <Link href={`/story/${s.slug}`}>{s.headline}</Link>
+                      </h3>
+                      <p className="dev-dek">{s.dek}</p>
+                      {s.market && mv ? (
+                        <p className="dev-fig">
+                          <Pct value={s.market.now} className="pct-sm" />
+                          <Delta value={mv.change} plain period={mv.period} />
+                        </p>
+                      ) : null}
                     </div>
-                    <p className="mover-delta">
-                      <Delta value={mv.change} period={mv.period} />
-                    </p>
-                    <p className="mover-note">{s.marketNote}</p>
                   </li>
                 );
               })}
             </ul>
-            <Link href="/outlook" className="more">
-              All open questions
-            </Link>
-          </aside>
+          </section>
+
+          <div className="rail">
+            {/* Changing expectations */}
+            <section aria-labelledby="exp-h">
+              <h2 className="section-h" id="exp-h">
+                Changing expectations
+              </h2>
+              <p className="section-sub">The biggest moves in market expectations today.</p>
+              <ul className="xtable">
+                {movers.map((s) => {
+                  const m = s.market!;
+                  const mv = headlineMove(m);
+                  return (
+                    <li key={s.slug}>
+                      <Link href={`/story/${s.slug}`}>{m.short}</Link>
+                      <Pct value={m.now} className="pct-sm" />
+                      <Delta value={mv.change} plain period={mv.period} />
+                    </li>
+                  );
+                })}
+              </ul>
+              <Link href="/outlook" className="arrow-link arrow-link-s">
+                All open questions
+              </Link>
+            </section>
+
+            {/* Coming up */}
+            <section aria-labelledby="up-h">
+              <h2 className="section-h" id="up-h">
+                Coming up
+              </h2>
+              <p className="section-sub">Key events and announcements this week.</p>
+              <ul className="events">
+                {upcoming.slice(0, 3).map((e) => (
+                  <li key={e.title}>
+                    <Link href={e.slug ? `/story/${e.slug}` : "/outlook"}>
+                      <span className="ev-date">
+                        <span>{e.month}</span>
+                        {e.date}
+                      </span>
+                      <span className="ev-text">
+                        <strong>{e.title}</strong>
+                        <span>{e.sub}</span>
+                      </span>
+                      <span className="ev-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </div>
 
-        {/* Coming up */}
-        <section aria-labelledby="up-h" className="coming">
-          <div className="section-row">
-            <h2 className="section-h" id="up-h">
-              Coming up
+        {/* More stories */}
+        <section className="more-stories" aria-labelledby="more-h">
+          <h2 className="section-h" id="more-h">
+            Also developing
+          </h2>
+          <ul>
+            {more.map((s) => (
+              <li key={s.slug}>
+                <p className="eyebrow eyebrow-s">{s.category}</p>
+                <h3>
+                  <Link href={`/story/${s.slug}`}>{s.headline}</Link>
+                </h3>
+                {s.market ? (
+                  <p className="dev-fig">
+                    <Pct value={s.market.now} className="pct-sm" />
+                    <Delta value={headlineMove(s.market).change} plain period={headlineMove(s.market).period} />
+                  </p>
+                ) : (
+                  <p className="meta">{s.ago}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </main>
+
+      {/* Your intelligence */}
+      <section className="intel" aria-labelledby="intel-h">
+        <div className="clouds" aria-hidden="true">
+          <span className="cloud cloud-a i1" />
+          <span className="cloud cloud-b i2" />
+          <span className="cloud cloud-c i3" />
+          <span className="cloud cloud-b i4" />
+        </div>
+        <div className="wrap intel-in">
+          <div className="intel-copy">
+            <p className="eyebrow">Your intelligence</p>
+            <h2 id="intel-h">
+              Follow what
+              <br />
+              matters to you.
             </h2>
-            <Link href="/outlook#calendar" className="more">
-              Full calendar
+            <p>
+              Personal monitors that track the news, market expectations and key developments for the things you care
+              about.
+            </p>
+            <Link href="/following" className="btn btn-sq">
+              Create a monitor <span aria-hidden="true">→</span>
             </Link>
           </div>
-          <ol className="week">
-            {week.map((d) => {
-              const evs = upcoming.filter((e) => e.date === d.date);
+          <ul className="intel-list">
+            {monitors.map((m) => {
+              const s = bySlug(m.slug)!;
               return (
-                <li key={d.date} className={`${d.today ? "is-today" : ""} ${evs.length ? "" : "is-empty"}`}>
-                  <p className="week-day">
-                    <span>{d.day}</span> {d.date}
-                    {d.today ? <em>Today</em> : null}
-                  </p>
-                  {evs.map((e) => (
-                    <Link key={e.title} href={e.slug ? `/story/${e.slug}` : "/outlook"} className="week-ev">
-                      <span className="week-time">{e.time} UTC</span>
-                      <span className="week-title">{e.title}</span>
-                      <span className="week-cat">{e.category}</span>
-                    </Link>
-                  ))}
+                <li key={m.name}>
+                  <Link href={`/story/${m.slug}`}>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      {ICONS[m.icon]}
+                    </svg>
+                    <span className="ev-text">
+                      <strong>{m.name}</strong>
+                      <span>{m.detail}</span>
+                    </span>
+                    <Sparkline points={lastHours(s.market!.series, 720)} width={110} height={34} fit label={`${s.market!.label}, past 30 days`} />
+                  </Link>
                 </li>
               );
             })}
-          </ol>
-        </section>
-
-        {/* Following + monitors */}
-        <div className="personal">
-          <section aria-labelledby="fol-h">
-            <div className="section-row">
-              <h2 className="section-h" id="fol-h">
-                Stories you follow
-              </h2>
-              <Link href="/following" className="more">
-                Manage
-              </Link>
-            </div>
-            <FollowingDigest />
-          </section>
-          <section aria-labelledby="mon-h" className="monitors">
-            <div className="section-row">
-              <h2 className="section-h" id="mon-h">
-                Your monitors
-              </h2>
-              <span className="plus-tag">Tomorrow Plus</span>
-            </div>
-            <ul>
-              {monitors.map((m) => (
-                <li key={m.objective}>
-                  <p className="monitor-obj">“{m.objective}”</p>
-                  <p className="monitor-status">{m.status}</p>
-                  <p className="monitor-latest">
-                    {m.latest} {m.slug ? <Link href={`/story/${m.slug}`}>Read</Link> : null}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          </ul>
         </div>
+      </section>
 
-        <section className="caught-up" aria-label="End of today’s edition">
-          <span className="horizon" aria-hidden="true" />
-          <p className="caught-h">You’re caught up.</p>
-          <p className="caught-s">The evening edition arrives at 18:00. Until then, the day is yours.</p>
-        </section>
-      </main>
+      <section className="wrap brief" aria-labelledby="brief-h">
+        <span className="brief-mail" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinejoin="round">
+            <rect x="2.500" y="4.500" width="17" height="13" rx="2" />
+            <path d="m3 6 8 6 8-6" />
+          </svg>
+        </span>
+        <div>
+          <h2 id="brief-h">The Tomorrow Brief</h2>
+          <p>A clear, forward-looking briefing in your inbox each morning.</p>
+        </div>
+        <BriefSignup />
+      </section>
       <SiteFooter />
     </>
   );
