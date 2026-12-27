@@ -1,44 +1,55 @@
 // Live, read-only market data from Polymarket's public Gamma API.
-// Nothing here is invented: every figure is passed through as the feed
-// reports it, and rows the feed cannot support are dropped, not filled in.
+// Every figure is passed through as the feed reports it. Software does the
+// arithmetic; nothing here is estimated or filled in when the feed is silent.
 
 const FEED = "https://gamma-api.polymarket.com/events";
-const SKIP_TAGS = new Set(["Sports", "Esports", "Games", "Crypto Prices", "Up or Down", "Hide From New"]);
 
 type RawMarket = {
+  id?: string;
   question?: string;
-  groupItemTitle?: string;
   outcomes?: string;
   outcomePrices?: string;
+  oneHourPriceChange?: number | null;
   oneDayPriceChange?: number | null;
   oneWeekPriceChange?: number | null;
+  volume24hr?: number;
+  volume1wk?: number;
+  liquidityNum?: number;
+  spread?: number;
   active?: boolean;
   closed?: boolean;
+  endDate?: string;
 };
 type RawEvent = {
   id: string;
   title: string;
   slug: string;
   endDate?: string;
-  volume24hr?: number;
   tags?: { label?: string }[];
   markets?: RawMarket[];
 };
 
-export type LiveQuestion = {
+/** One yes/no question inside an event, as the feed reports it. */
+export type LiveMarket = {
   id: string;
-  title: string; // the event, as the market words it
-  outcome: string | null; // leading outcome when the event has several
-  pct: number; // price of "Yes" for that outcome, 0–100
-  dayChange: number | null; // percentage points, as reported
+  eventId: string;
+  eventTitle: string;
+  eventSlug: string;
+  question: string;
+  tags: string[];
+  price: number; // price of "Yes", 0–1
+  hourChange: number | null; // percentage points
+  dayChange: number | null;
   weekChange: number | null;
-  resolves: string | null; // ISO date
-  volume24h: number;
-  topic: string | null;
+  volume24h: number; // USD
+  volumeWeek: number;
+  liquidity: number; // USD resting in the book
+  spread: number | null; // 0–1
+  resolves: string | null;
   url: string;
 };
 
-export type LiveResult = { ok: true; fetchedAt: string; questions: LiveQuestion[] } | { ok: false; error: string };
+export type FeedResult = { ok: true; fetchedAt: string; markets: LiveMarket[] } | { ok: false; error: string };
 
 function yesPrice(m: RawMarket): number | null {
   try {
@@ -53,43 +64,45 @@ function yesPrice(m: RawMarket): number | null {
   }
 }
 
-const pts = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 100) : null);
+const pts = (v: number | null | undefined) => (typeof v === "number" && Number.isFinite(v) ? Math.round(v * 1000) / 10 : null);
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-export async function fetchLiveQuestions(limit = 24): Promise<LiveResult> {
+export async function fetchMarkets(): Promise<FeedResult> {
   try {
-    const res = await fetch(`${FEED}?limit=40&active=true&closed=false&order=volume24hr&ascending=false`, {
+    const res = await fetch(`${FEED}?limit=60&active=true&closed=false&order=volume24hr&ascending=false`, {
       cache: "no-store", // the response is far larger than the data cache allows
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(20000),
     });
     if (!res.ok) return { ok: false, error: `The market feed answered with status ${res.status}.` };
     const events = (await res.json()) as RawEvent[];
-    const now = Date.now();
-    const questions: LiveQuestion[] = [];
+    const markets: LiveMarket[] = [];
     for (const e of events) {
-      const tags = (e.tags ?? []).map((t) => t.label ?? "");
-      if (tags.some((t) => SKIP_TAGS.has(t))) continue;
-      if (e.endDate && Date.parse(e.endDate) < now) continue;
-      const open = (e.markets ?? [])
-        .filter((m) => m.active && !m.closed)
-        .map((m) => ({ m, p: yesPrice(m) }))
-        .filter((x): x is { m: RawMarket; p: number } => x.p !== null && x.p > 0.01 && x.p < 0.99);
-      if (!open.length) continue;
-      const lead = open.reduce((a, b) => (b.p > a.p ? b : a));
-      questions.push({
-        id: e.id,
-        title: e.title,
-        outcome: open.length > 1 ? lead.m.groupItemTitle || lead.m.question || null : null,
-        pct: Math.round(lead.p * 100),
-        dayChange: pts(lead.m.oneDayPriceChange),
-        weekChange: pts(lead.m.oneWeekPriceChange),
-        resolves: e.endDate ?? null,
-        volume24h: e.volume24hr ?? 0,
-        topic: tags.find((t) => ["Politics", "Economy", "Geopolitics", "Tech", "Science", "Culture", "World", "Business"].includes(t)) ?? null,
-        url: `https://polymarket.com/event/${e.slug}`,
-      });
-      if (questions.length >= limit) break;
+      const tags = (e.tags ?? []).map((t) => t.label ?? "").filter(Boolean);
+      for (const m of e.markets ?? []) {
+        if (!m.active || m.closed || !m.id || !m.question) continue;
+        const price = yesPrice(m);
+        if (price === null) continue;
+        markets.push({
+          id: m.id,
+          eventId: e.id,
+          eventTitle: e.title,
+          eventSlug: e.slug,
+          question: m.question,
+          tags,
+          price,
+          hourChange: pts(m.oneHourPriceChange),
+          dayChange: pts(m.oneDayPriceChange),
+          weekChange: pts(m.oneWeekPriceChange),
+          volume24h: num(m.volume24hr),
+          volumeWeek: num(m.volume1wk),
+          liquidity: num(m.liquidityNum),
+          spread: typeof m.spread === "number" ? m.spread : null,
+          resolves: m.endDate ?? e.endDate ?? null,
+          url: `https://polymarket.com/event/${e.slug}`,
+        });
+      }
     }
-    return { ok: true, fetchedAt: new Date().toISOString(), questions };
+    return { ok: true, fetchedAt: new Date().toISOString(), markets };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "The market feed could not be reached." };
   }
